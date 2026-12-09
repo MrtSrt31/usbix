@@ -3,6 +3,8 @@ name: VS2026
 on: 
   push:
     paths-ignore:
+      - 'usbix/**'
+      - '.github/workflows/usbix.yml'
       - '.github/ISSUE_TEMPLATE/**'
       - '.gitignore'
       - '.gitattributes'

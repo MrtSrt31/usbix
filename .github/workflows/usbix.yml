@@ -1,0 +1,109 @@
+name: Usbix (macOS + Linux)
+
+on:
+  push:
+    paths:
+      - 'usbix/**'
+      - 'res/grub2/**'
+      - 'res/uefi/**'
+      - 'src/ms-sys/inc/**'
+      - '.github/workflows/usbix.yml'
+  pull_request:
+    paths:
+      - 'usbix/**'
+      - '.github/workflows/usbix.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  linux:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential cmake pkg-config \
+            libcdio-dev libiso9660-dev libudf-dev libarchive-dev libwim-dev libssl-dev \
+            qt6-base-dev \
+            dosfstools exfatprogs ntfs-3g e2fsprogs \
+            wimtools xorriso libxml2-utils xz-utils python3
+
+      - name: Build
+        run: |
+          cmake -S usbix -B usbix/build -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr
+          cmake --build usbix/build -j"$(nproc)"
+
+      - name: CLI smoke test
+        run: |
+          usbix/build/usbix-cli version
+          usbix/build/usbix-cli list --all
+          usbix/build/usbix-cli fs
+
+      - name: End-to-end tests (loop device)
+        run: usbix/tests/run-tests.sh usbix/build/usbix-cli
+
+      - name: GUI screenshot (offscreen)
+        env:
+          QT_QPA_PLATFORM: offscreen
+          USBIX_SCREENSHOT: ${{ github.workspace }}/usbix-linux.png
+        run: usbix/build/src/gui/usbix
+
+      - name: Package
+        run: |
+          DESTDIR="$PWD/pkg" cmake --install usbix/build
+          tar -C pkg -czf usbix-linux-x86_64.tar.gz .
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: usbix-linux
+          path: |
+            usbix-linux-x86_64.tar.gz
+            usbix-linux.png
+
+  macos:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install dependencies
+        env:
+          HOMEBREW_NO_AUTO_UPDATE: 1
+          HOMEBREW_NO_INSTALLED_DEPENDENTS_CHECK: 1
+        run: brew install libcdio wimlib libarchive openssl@3 qtbase e2fsprogs
+
+      - name: Build
+        run: |
+          cmake -S usbix -B usbix/build -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH="$(brew --prefix qtbase)"
+          cmake --build usbix/build -j"$(sysctl -n hw.ncpu)"
+
+      - name: CLI smoke test
+        run: |
+          usbix/build/usbix-cli version
+          usbix/build/usbix-cli list --all
+          usbix/build/usbix-cli fs
+
+      - name: End-to-end tests (RAM disk)
+        run: usbix/tests/run-tests.sh usbix/build/usbix-cli
+
+      - name: GUI screenshot
+        env:
+          USBIX_SCREENSHOT: ${{ github.workspace }}/usbix-macos.png
+        run: usbix/build/src/gui/Usbix.app/Contents/MacOS/Usbix
+
+      - name: Bundle (macdeployqt)
+        run: |
+          APP=usbix/build/src/gui/Usbix.app
+          "$(brew --prefix qtbase)/bin/macdeployqt" "$APP" -executable="$APP/Contents/MacOS/usbix-cli" -dmg
+          mv usbix/build/src/gui/Usbix.dmg Usbix-macos-arm64.dmg
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: usbix-macos
+          path: |
+            Usbix-macos-arm64.dmg
+            usbix-macos.png

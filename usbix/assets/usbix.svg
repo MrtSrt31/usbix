@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <!-- Usbix logo: a USB stick carrying a boot bolt. CC BY-SA 4.0, Usbix contributors. -->
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#4338CA"/>
+      <stop offset="1" stop-color="#0891B2"/>
+    </linearGradient>
+    <linearGradient id="bolt" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#F59E0B"/>
+      <stop offset="1" stop-color="#F97316"/>
+    </linearGradient>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="18" stdDeviation="22" flood-color="#0B1026" flood-opacity="0.35"/>
+    </filter>
+  </defs>
+  <rect x="64" y="64" width="896" height="896" rx="200" fill="url(#bg)"/>
+  <g filter="url(#shadow)">
+    <!-- connector -->
+    <rect x="392" y="150" width="240" height="190" rx="22" fill="#E2E8F0"/>
+    <rect x="442" y="205" width="48" height="48" rx="8" fill="#4338CA"/>
+    <rect x="534" y="205" width="48" height="48" rx="8" fill="#4338CA"/>
+    <!-- body -->
+    <rect x="312" y="310" width="400" height="560" rx="96" fill="#FFFFFF"/>
+  </g>
+  <!-- boot bolt -->
+  <path d="M548 380 L410 610 L500 610 L466 800 L620 548 L526 548 L566 380 Z" fill="url(#bolt)"/>
+</svg>

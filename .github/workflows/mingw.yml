@@ -3,6 +3,8 @@ name: MinGW
 on: 
   push:
     paths-ignore:
+      - 'usbix/**'
+      - '.github/workflows/usbix.yml'
       - '.github/ISSUE_TEMPLATE/**'
       - '.gitignore'
       - '.gitattributes'
