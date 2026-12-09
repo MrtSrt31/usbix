@@ -26,6 +26,13 @@ static const size_t kBuf = 1 << 20;  // multiple of 2048
 using Reader = std::function<int64_t(uint8_t*, size_t)>;
 using Visitor = std::function<void(const std::string& path, bool dir, uint64_t size, const Reader& read)>;
 
+// libcdio >= 2.2 has a multi-extent aware total_size; older releases (Ubuntu 24.04 ships 2.1)
+// only the first extent's size.
+template <typename T>
+auto statSize(const T* st, int) -> decltype(st->total_size, uint64_t()) { return st->total_size; }
+template <typename T>
+uint64_t statSize(const T* st, long) { return st->size; }
+
 std::string cleanName(std::string n) {
   size_t semi = n.find(';');
   if (semi != std::string::npos) n = n.substr(0, semi);
@@ -83,7 +90,7 @@ void walkIso9660(const std::string& iso, const Visitor& v, std::string* label) {
         rec(path);
       } else {
         lsn_t lsn = st->lsn;
-        uint64_t size = st->total_size;
+        uint64_t size = statSize(st, 0);
         auto pos = std::make_shared<uint64_t>(0);
         Reader rd = [p, lsn, pos](uint8_t* buf, size_t n) -> int64_t {
           long r = iso9660_iso_seek_read(p, buf, lsn + (lsn_t)(*pos / ISO_BLOCKSIZE), (long)(n / ISO_BLOCKSIZE));
