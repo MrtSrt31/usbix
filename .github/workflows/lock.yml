@@ -12,6 +12,7 @@ permissions:
 
 jobs:
   lock:
+    if: github.repository == 'pbatard/rufus'  # Rufus' own Windows CI, not Usbix
     runs-on: ubuntu-latest
     steps:
       - uses: dessant/lock-threads@v6

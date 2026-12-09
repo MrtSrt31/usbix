@@ -27,6 +27,7 @@ env:
 
 jobs:
   Coverity-Build:
+    if: github.repository == 'pbatard/rufus'  # Rufus' own Windows CI, not Usbix
     runs-on: windows-latest
 
     steps:

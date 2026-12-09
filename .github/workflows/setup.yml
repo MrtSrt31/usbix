@@ -14,6 +14,7 @@ env:
 
 jobs:
   VS2026-Build:
+    if: github.repository == 'pbatard/rufus'  # Rufus' own Windows CI, not Usbix
     runs-on: windows-latest
 
     strategy:
@@ -45,6 +46,7 @@ jobs:
         path: ./*.exe
 
   Extra-Step-To-Merge-Artifacts-Thanks-To-Upload-Artifact-v4-Breaking-Backwards-Compatibility:
+    if: github.repository == 'pbatard/rufus'  # Rufus' own Windows CI, not Usbix
     runs-on: windows-latest
     needs: VS2026-Build
     steps:
